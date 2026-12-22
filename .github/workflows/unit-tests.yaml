@@ -7,6 +7,9 @@ jobs:
   test-app:
     name: Unit Tests (App)
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
     defaults:
       run:
         working-directory: app
@@ -72,6 +75,9 @@ jobs:
   test-frontend:
     name: Unit Tests (Frontend)
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
     defaults:
       run:
         working-directory: app/frontend
@@ -134,24 +140,26 @@ jobs:
           threshold_alert: 50
           threshold_warning: 80
 
-  test-coverage:
-    name: Publish to Code Climate
-    needs:
-      - test-app
-      - test-frontend
-    if: needs.test-app.outputs.HAS_CC_SECRETS == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v4
-      - name: Restore Coverage Results
-        uses: actions/download-artifact@v4
-      - name: Publish code coverage
-        uses: paambaati/codeclimate-action@v9
-        env:
-          CC_TEST_REPORTER_ID: ${{ secrets.CC_TEST_REPORTER_ID }}
-        with:
-          coverageLocations: |
-            ${{ github.workspace }}/**/lcov.info:lcov
-          prefix: ${{ github.workplace }}
+  # TODO: replace with Qlty as Code Climate has shut down their API:
+  #       https://docs.qlty.sh/migration/coverage     
+  # test-coverage:
+  #   name: Publish to Code Climate
+  #   needs:
+  #     - test-app
+  #     - test-frontend
+  #   if: needs.test-app.outputs.HAS_CC_SECRETS == 'true'
+  #   runs-on: ubuntu-latest
+  #   timeout-minutes: 10
+  #   steps:
+  #     - name: Checkout Repository
+  #       uses: actions/checkout@v4
+  #     - name: Restore Coverage Results
+  #       uses: actions/download-artifact@v4
+  #     - name: Publish code coverage
+  #       uses: paambaati/codeclimate-action@v9
+  #       env:
+  #         CC_TEST_REPORTER_ID: ${{ secrets.CC_TEST_REPORTER_ID }}
+  #       with:
+  #         coverageLocations: |
+  #           ${{ github.workspace }}/**/lcov.info:lcov
+  #         prefix: ${{ github.workplace }}
